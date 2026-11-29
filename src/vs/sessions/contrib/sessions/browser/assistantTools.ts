@@ -632,7 +632,7 @@ export function collectAssistantTools(context: IAssistantToolContext): IAssistan
 			run: (args, token) => getAssistantNewsHeadlines(readNewsFeeds, args.scope, token),
 		}, {
 			name: ASSISTANT_NEWS_TOOL,
-			description: 'Read dated headlines and article links. Use scope ai for model releases, AI products, and AI research from OpenAI, Google DeepMind, and Hugging Face. Use toronto, canada, or world for general news from CBC News and Global News.',
+			description: 'Read dated headlines and article links. Use scope ai for current model releases, AI products, AI research, and AI industry coverage from OpenAI, Google DeepMind, Hugging Face, The Guardian, Wired, and The Decoder. Use toronto, canada, or world for general news from CBC News and Global News.',
 			parameters: { type: 'object', properties: { scope: { type: 'string', enum: ['toronto', 'canada', 'world', 'ai'], description: 'News scope. Defaults to Canada.' } } },
 		});
 	}

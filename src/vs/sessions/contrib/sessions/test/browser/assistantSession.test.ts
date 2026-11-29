@@ -956,9 +956,11 @@ suite('AssistantSession', () => {
 					feed('OpenAI', story('OpenAI model release', 'https://openai.com/index/fixture-model/', 1),
 						story('OpenAI second announcement', 'https://openai.com/index/fixture-second/', 2),
 						story('OpenAI third announcement', 'https://openai.com/index/fixture-third/', 3)),
-					feed('Google DeepMind', story('Introducing Gemini Fixture', 'https://deepmind.google/blog/fixture-gemini/', 50),
+					feed('Google DeepMind', story('Introducing Gemini Fixture', 'https://deepmind.google/blog/fixture-gemini/', 30),
+						story('Stale AI story', 'https://deepmind.google/blog/stale/', 50),
 						story('Expired AI story', 'https://deepmind.google/blog/expired/', 8 * 24)),
-					feed('Hugging Face', story('New open-weight model', 'https://huggingface.co/blog/fixture-release', 80)),
+					feed('Hugging Face', story('New open-weight model', 'https://huggingface.co/blog/fixture-release', 40)),
+					feed('Wired', story('Stale weekly analysis', 'https://www.wired.com/story/stale-fixture', 50)),
 				];
 			}
 			override async sendAssistantPrompt(_account: string, request: ReachAssistantRequest): Promise<ReachAssistantResponse> {
@@ -983,7 +985,7 @@ suite('AssistantSession', () => {
 		assert.match(turn.reply, /Fixture Canadian headline/);
 		assert.match(turn.reply, /Outlook inbox could not be verified/);
 		assert.match(turn.reply, /## AI news[\s\S]*OpenAI model release[\s\S]*Introducing Gemini Fixture[\s\S]*New open-weight model/);
-		assert.doesNotMatch(turn.reply, /Unrelated crime story|No unread messages|Expired AI story|second announcement/);
+		assert.doesNotMatch(turn.reply, /Unrelated crime story|No unread messages|Stale AI story|Stale weekly analysis|Expired AI story|second announcement|Coverage gaps/);
 		assert.strictEqual(turn.activity?.filter(item => item.tool === 'assistant.get_news_headlines').length, 2);
 
 		aiOutage = true;

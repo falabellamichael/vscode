@@ -14,7 +14,7 @@ import type { AssistantNewsFeed, AssistantNewsScope } from '../../../../platform
 export const ASSISTANT_NEWS_TOOL = 'assistant.get_news_headlines';
 
 const HOUR_MS = 60 * 60 * 1000;
-const AI_FRESHNESS_HOURS = 7 * 24;
+const NEWS_FRESHNESS_HOURS = 48;
 const MAX_HEADLINES = 6;
 // Chromium requires TrustedHTML even when DOMParser is creating a detached XML document.
 // This policy is private to RSS parsing. Only text, timestamps, and HTTPS links leave the parser.
@@ -40,7 +40,7 @@ export function formatAssistantAINews(result: string, succeeded: boolean): strin
 	const { headlines, sources } = JSON.parse(result) as HeadlineResult;
 	const items = headlines.slice(0, 3).map(({ title, url, publisher, publishedAt }) =>
 		`- [${escapeUntrustedMarkdown(title)}](<${url}>) — ${escapeUntrustedMarkdown(publisher)}, ${publishedAt.slice(0, 10)}`);
-	const gaps = sources.filter(source => source.status !== 'Available')
+	const gaps = sources.filter(source => source.status !== 'Available' && !source.status.startsWith('No headlines in the last '))
 		.map(({ publisher, status }) => `${escapeUntrustedMarkdown(publisher)} (${escapeUntrustedMarkdown(status)})`);
 	return [heading, '', ...items, ...(gaps.length ? ['', localize('assistantNews.coverageGaps', "Coverage gaps — {0}", gaps.join(', '))] : [])].join('\n');
 }
@@ -87,8 +87,8 @@ export async function getAssistantNewsHeadlines(
 	const feeds = await readFeeds(scope);
 	if (token.isCancellationRequested) { throw new CancellationError(); }
 	const now = Date.now();
-	const freshnessHours = scope === 'ai' ? AI_FRESHNESS_HOURS : 48;
-	const freshnessLabel = scope === 'ai' ? '7 days' : '48 hours';
+	const freshnessHours = NEWS_FRESHNESS_HOURS;
+	const freshnessLabel = '48 hours';
 	const candidates: Headline[] = [];
 	const sources = feeds.map(feed => {
 		const headlines = readHeadlines(feed, now, freshnessHours);

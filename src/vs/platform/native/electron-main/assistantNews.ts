@@ -13,6 +13,9 @@ const sources = {
 		['OpenAI', 'https://openai.com/news/rss.xml'],
 		['Google DeepMind', 'https://deepmind.google/blog/rss.xml'],
 		['Hugging Face', 'https://huggingface.co/blog/feed.xml'],
+		['The Guardian', 'https://www.theguardian.com/technology/artificialintelligenceai/rss'],
+		['Wired', 'https://www.wired.com/feed/tag/ai/latest/rss'],
+		['The Decoder', 'https://the-decoder.com/feed/'],
 	],
 } satisfies Record<AssistantNewsScope, readonly (readonly [string, string])[]>;
 const MAX_FEED_BYTES = 512 * 1024;
@@ -27,6 +30,7 @@ export async function fetchAssistantNewsFeeds(scope: AssistantNewsScope, fetcher
 			const response = await fetcher(url, {
 				headers: { Accept: 'application/rss+xml, application/xml, text/xml' },
 				credentials: 'omit',
+				cache: 'no-store',
 				redirect: 'error',
 				signal: AbortSignal.timeout(8_000),
 			});

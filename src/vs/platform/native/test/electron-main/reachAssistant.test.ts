@@ -22,10 +22,18 @@ suite('Assistant news feeds', () => {
 			urls.push(url);
 			assert.strictEqual(options.redirect, 'error');
 			assert.strictEqual(options.credentials, 'omit');
+			assert.strictEqual(options.cache, 'no-store');
 			return new Response(url.includes('openai.com') ? largeFeed : '<rss/>');
 		});
-		assert.deepStrictEqual(urls, ['https://openai.com/news/rss.xml', 'https://deepmind.google/blog/rss.xml', 'https://huggingface.co/blog/feed.xml']);
-		assert.deepStrictEqual(feeds.map(feed => feed.publisher), ['OpenAI', 'Google DeepMind', 'Hugging Face']);
+		assert.deepStrictEqual(urls, [
+			'https://openai.com/news/rss.xml',
+			'https://deepmind.google/blog/rss.xml',
+			'https://huggingface.co/blog/feed.xml',
+			'https://www.theguardian.com/technology/artificialintelligenceai/rss',
+			'https://www.wired.com/feed/tag/ai/latest/rss',
+			'https://the-decoder.com/feed/',
+		]);
+		assert.deepStrictEqual(feeds.map(feed => feed.publisher), ['OpenAI', 'Google DeepMind', 'Hugging Face', 'The Guardian', 'Wired', 'The Decoder']);
 		assert.strictEqual(feeds[0].xml, largeFeed);
 	});
 });
