@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { randomBytes, randomUUID } from 'node:crypto';
-import { lstat, mkdir, open, readFile, realpath, rename, unlink } from 'node:fs/promises';
-import { createServer, ServerResponse } from 'node:http';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { randomBytes, randomUUID } from 'crypto';
+import { lstat, mkdir, open, readFile, realpath, rename, unlink } from 'fs/promises';
+import { createServer, ServerResponse } from 'http';
+import { dirname, isAbsolute, join, relative, resolve } from 'path';
 import { DeferredPromise } from '../../../base/common/async.js';
 import { CancellationToken } from '../../../base/common/cancellation.js';
 import { CancellationError } from '../../../base/common/errors.js';
