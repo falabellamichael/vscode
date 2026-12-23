@@ -6,7 +6,7 @@
 import assert from 'assert';
 import { IDefaultAccount, IEntitlementsData } from '../../../../../base/common/defaultAccount.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
-import { mock } from '../../../../../base/test/common/mock.js';
+import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IContextKeyChangeEvent } from '../../../../../platform/contextkey/common/contextkey.js';
@@ -23,7 +23,6 @@ import { ITelemetryService } from '../../../../../platform/telemetry/common/tele
 import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { IAuthenticationService, AuthenticationSession } from '../../../../services/authentication/common/authentication.js';
 import { ChatEntitlement, ChatEntitlementContext, ChatEntitlementContextKeys, ChatEntitlementRequests, ChatEntitlementService, getChatEntitlement, getQuotaReset, getQuotaUsage, parseQuotas, QuotaUsageKind, SIMULATABLE_CHAT_ENTITLEMENTS, simulateEntitlementsData } from '../../../../services/chat/common/chatEntitlementService.js';
-import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';
 import { TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 
@@ -616,11 +615,10 @@ suite('ChatEntitlementService', () => {
 		}
 	}
 
-	function createService(contextKeyService = store.add(new MockContextKeyService())): ChatEntitlementService {
+	function createService(contextKeyService = store.add(new MockContextKeyService()), productService: IProductService = new class extends mock<IProductService>() { }): ChatEntitlementService {
 		return store.add(new ChatEntitlementService(
 			store.add(new TestInstantiationService()),
-			new class extends mock<IProductService>() { },
-			new class extends mock<IWorkbenchEnvironmentService>() { },
+			productService,
 			contextKeyService,
 			new TestConfigurationService(),
 			NullTelemetryService,
@@ -628,6 +626,24 @@ suite('ChatEntitlementService', () => {
 			store.add(new TestStorageService()),
 		));
 	}
+
+	test('initializes chat setup when the product configures a default chat agent', () => {
+		const contextKeyService = store.add(new MockContextKeyService());
+		const productService = new class extends mock<IProductService>() {
+			override readonly defaultChatAgent = upcastPartial<NonNullable<IProductService['defaultChatAgent']>>({});
+		}();
+		const service = createService(contextKeyService, productService);
+
+		assert.deepStrictEqual({
+			hasContext: !!service.context,
+			hasRequests: !!service.requests,
+			setupHidden: contextKeyService.getContextKeyValue(ChatEntitlementContextKeys.Setup.hidden.key) === true,
+		}, {
+			hasContext: true,
+			hasRequests: true,
+			setupHidden: false,
+		});
+	});
 
 	test('signals sentiment changes for every setup key that sentiment reads', () => {
 		const contextKeyService = store.add(new ChangeEmittingContextKeyService());
