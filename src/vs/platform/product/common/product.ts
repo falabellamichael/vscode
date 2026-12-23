@@ -100,7 +100,11 @@ else {
 						name: 'GitHub Enterprise',
 					}
 				},
-				providerScopes: []
+				providerScopes: [
+					['read:user', 'user:email', 'repo', 'workflow'],
+					['user:email'],
+					['read:user']
+				]
 			}
 		});
 	}
